@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="claude-cli-token-kit: 같은 컨텍스트를 반복해 읽지 않고, 폴링에 토큰을 쓰지 않게">
+  <img src=".github/assets/banner.svg" alt="claude-resume-diet: 같은 컨텍스트를 반복해 읽지 않고, 폴링에 토큰을 쓰지 않게">
 </p>
 
 <p align="center">
@@ -39,12 +39,12 @@
 ## 빠른 시작
 
 ```bash
-git clone https://github.com/kmmugyum/claude-cli-token-kit.git
-cd claude-cli-token-kit
+git clone https://github.com/kmmugyum/claude-resume-diet.git
+cd claude-resume-diet
 KIT=$PWD
 
 # 1. 훅 경로를 이 폴더로 맞춥니다
-sed "s#/path/to/claude-cli-token-kit#$KIT#" settings.example.json > settings.json
+sed "s#/path/to/claude-resume-diet#$KIT#" settings.example.json > settings.json
 
 # 2. 훅을 켠 채로 세션을 시작하고 재개합니다
 SID=$(claude -p "작업 시작" --settings "$KIT/settings.json" --output-format json | jq -r .session_id)

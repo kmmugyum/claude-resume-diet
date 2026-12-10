@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="claude-cli-token-kit: stop re-reading the same context, stop paying for polling">
+  <img src=".github/assets/banner.svg" alt="claude-resume-diet: stop re-reading the same context, stop paying for polling">
 </p>
 
 <p align="center">
@@ -39,12 +39,12 @@
 ## Quickstart
 
 ```bash
-git clone https://github.com/kmmugyum/claude-cli-token-kit.git
-cd claude-cli-token-kit
+git clone https://github.com/kmmugyum/claude-resume-diet.git
+cd claude-resume-diet
 KIT=$PWD
 
 # 1. Point the hook at this folder
-sed "s#/path/to/claude-cli-token-kit#$KIT#" settings.example.json > settings.json
+sed "s#/path/to/claude-resume-diet#$KIT#" settings.example.json > settings.json
 
 # 2. Run your resumed session with the hook
 SID=$(claude -p "start the job" --settings "$KIT/settings.json" --output-format json | jq -r .session_id)
