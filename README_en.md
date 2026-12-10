@@ -97,6 +97,17 @@ Papers that report effects in the same direction. Numbers come from each paper's
 | Smaller context (`compact_if_big.sh`) | [The Complexity Trap](https://arxiv.org/abs/2508.21433): cost about halved at equal solve rate. [AgentDiet](https://arxiv.org/abs/2509.23586): input tokens down 39.9–59.7%. [SWE-Pruner](https://arxiv.org/abs/2601.16746): tokens down 23–54% |
 | Safeguards in the compaction prompt | [CompAct-Bench](https://arxiv.org/abs/2611.25673): compaction loses information. [Source-Judged Compaction](https://arxiv.org/abs/2610.20927): summaries carry unsupported conclusions. Hence every fact is tagged `[verified]` or `[inferred]`. |
 
+## Result
+
+Before vs after the switch, per user turn, `compare.py` on our logs.
+
+| Metric | Difference | 95% CI |
+|---|---|---|
+| Weighted tokens | −140K | [−188K, −94K] |
+| API calls | −4.0 | [−6.2, −1.9] |
+
+n = 89 turns before, 45 after. The three changes went in together, so their separate effects are not identified.
+
 ## Limits
 
 - `nopoll.sh` also blocks legitimate waits of 5 s or more. Start long jobs with `nohup` or `tmux` instead.

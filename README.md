@@ -97,6 +97,17 @@ flowchart LR
 | 컨텍스트 줄이기 (`compact_if_big.sh`) | [The Complexity Trap](https://arxiv.org/abs/2508.21433): 성공률을 유지하며 비용 약 절반. [AgentDiet](https://arxiv.org/abs/2509.23586): 입력 토큰 39.9–59.7% 감소. [SWE-Pruner](https://arxiv.org/abs/2601.16746): 토큰 23–54% 감소 |
 | 압축 지시문의 안전장치 | [CompAct-Bench](https://arxiv.org/abs/2611.25673): 압축 과정에서 정보가 빠짐. [Source-Judged Compaction](https://arxiv.org/abs/2610.20927): 요약에 근거 없는 결론이 섞임. 그래서 사실마다 `[verified]`/`[inferred]`를 붙입니다. |
 
+## 결과
+
+적용 시각 전후로 사용자 턴당 사용량을 `compare.py`로 비교한 값입니다.
+
+| 지표 | 차이 | 95% CI |
+|---|---|---|
+| 가중 토큰 | −140K | [−188K, −94K] |
+| API 호출 수 | −4.0 | [−6.2, −1.9] |
+
+적용 전 89턴, 적용 후 45턴. 세 가지를 한꺼번에 바꿔서 각각의 효과는 나눌 수 없습니다.
+
 ## 한계
 
 - `nopoll.sh`는 꼭 필요한 5초 이상 대기도 막습니다. 오래 걸리는 작업은 `nohup`이나 `tmux`로 띄웁니다.
