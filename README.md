@@ -19,6 +19,7 @@
   <a href="#quickstart">Quickstart</a> &bull;
   <a href="#how-it-works">How it works</a> &bull;
   <a href="#measured">Measured</a> &bull;
+  <a href="#evidence">Evidence</a> &bull;
   <a href="#limits">Limits</a>
 </p>
 
@@ -86,7 +87,27 @@ flowchart LR
 | Context grows without compaction; each call re-reads it from cache | 145K–295K tokens per session; cache reads were the bulk of weighted usage | `compact_if_big.sh` |
 | Waiting by polling | 198 of 556 tool calls (36%) | `nopoll.sh` |
 
-A before/after estimate for these fixes is not published yet. Run `compare.py` on your own logs.
+
+## Evidence
+
+| Step | Our measurement (cause) | Literature |
+|---|---|---|
+| nopoll | 198 of 556 tool calls (36%) were waits; every call re-reads the whole context | [LLMCompiler](https://arxiv.org/abs/2312.04511): batching calls, cost down up to 6.7x vs ReAct. [ReWOO](https://arxiv.org/abs/2305.18323): 5x token efficiency |
+| compact | 145K–295K context per session, re-read from cache on every call | [The Complexity Trap](https://arxiv.org/abs/2508.21433): cost about halved at equal solve rate. [AgentDiet](https://arxiv.org/abs/2509.23586): input tokens down 39.9–59.7%. [SWE-Pruner](https://arxiv.org/abs/2601.16746): tokens down 23–54% |
+| compact prompt | – | [CompAct-Bench](https://arxiv.org/abs/2611.25673): compaction is lossy. [Source-Judged Compaction](https://arxiv.org/abs/2610.20927): summaries carry unsupported conclusions. Hence `[verified]`/`[inferred]` tags |
+
+Literature numbers come from each paper's own setup (abstracts checked), not from this kit.
+
+## Result so far
+
+Before vs after the switch, per user turn, `compare.py` on our logs:
+
+| Metric | Difference | 95% CI | Verdict |
+|---|---|---|---|
+| Weighted tokens | −103K | [−192K, +13K] | CI includes 0: inconclusive |
+| API calls | −2.2 | [−7.4, +3.6] | CI includes 0: inconclusive |
+
+n = 101 turns before, 6 after. The three changes went in together, so their separate effects are not identified. This table will be updated when more turns accumulate.
 
 ## Limits
 
