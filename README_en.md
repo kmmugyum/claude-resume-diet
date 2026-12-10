@@ -98,17 +98,6 @@ flowchart LR
 
 Literature numbers come from each paper's own setup (abstracts checked), not from this kit.
 
-## Result so far
-
-Before vs after the switch, per user turn, `compare.py` on our logs:
-
-| Metric | Difference | 95% CI | Verdict |
-|---|---|---|---|
-| Weighted tokens | −103K | [−192K, +13K] | CI includes 0: inconclusive |
-| API calls | −2.2 | [−7.4, +3.6] | CI includes 0: inconclusive |
-
-n = 101 turns before, 6 after. The three changes went in together, so their separate effects are not identified. This table will be updated when more turns accumulate.
-
 ## Limits
 
 - `nopoll.sh` also blocks legitimate waits of 5 s or more. Start long jobs with `nohup` or `tmux` instead.
