@@ -30,11 +30,11 @@
 
 <br>
 
-**① Block polling.** `nopoll.sh` is a PreToolUse hook that stops `sleep ≥5`, `while`/`until` loops, `tail -f` and `watch`. Every poll is another API call that re-reads the whole context; in our sessions polling was 36% of all tool calls.
+**① Block polling.** While waiting on a job, Claude calls `sleep` or `tail -f` again and again, and every call re-reads the whole context. `nopoll.sh` is a hook that blocks these wait commands before they run.
 
-**② Compact before it hurts.** `compact_if_big.sh` runs `/compact` once on Sonnet when a resumed session's context passes a limit (80K by default). The prompt keeps open issues open and tags facts `[verified]` or `[inferred]`.
+**② Compact automatically.** Each resumed call adds to the context, and every later call pays for all of it. `compact_if_big.sh` runs `/compact` once on Sonnet when the context passes 80K. The compaction prompt forbids recording open issues as solved.
 
-**③ Measure, don't guess.** `compare.py` reports weighted tokens and API calls per user turn before and after a change, with a bootstrap 95% CI.
+**③ Compare before and after.** You only know it helped if you measure. `compare.py` compares tokens and API calls per turn before and after the time you switched, with a 95% confidence interval.
 
 ## Quickstart
 
@@ -80,23 +80,22 @@ flowchart LR
 
 ## Measured
 
-4 long-running resumed sessions, about 4 hours, before the change:
+Before the change, 4 resumed sessions were logged for about 4 hours.
 
 | Bottleneck | Measured | Fix |
 |---|---|---|
-| Context grows without compaction; each call re-reads it from cache | 145K–295K tokens per session; cache reads were the bulk of weighted usage | `compact_if_big.sh` |
+| Context grows without compaction and is re-read from cache on every call | 145K–295K tokens per session; cache reads were most of the weighted usage | `compact_if_big.sh` |
 | Waiting by polling | 198 of 556 tool calls (36%) | `nopoll.sh` |
-
 
 ## Evidence
 
-| Step | Our measurement (cause) | Literature |
-|---|---|---|
-| nopoll | 198 of 556 tool calls (36%) were waits; every call re-reads the whole context | [LLMCompiler](https://arxiv.org/abs/2312.04511): batching calls, cost down up to 6.7x vs ReAct. [ReWOO](https://arxiv.org/abs/2305.18323): 5x token efficiency |
-| compact | 145K–295K context per session, re-read from cache on every call | [The Complexity Trap](https://arxiv.org/abs/2508.21433): cost about halved at equal solve rate. [AgentDiet](https://arxiv.org/abs/2509.23586): input tokens down 39.9–59.7%. [SWE-Pruner](https://arxiv.org/abs/2601.16746): tokens down 23–54% |
-| compact prompt | – | [CompAct-Bench](https://arxiv.org/abs/2611.25673): compaction is lossy. [Source-Judged Compaction](https://arxiv.org/abs/2610.20927): summaries carry unsupported conclusions. Hence `[verified]`/`[inferred]` tags |
+Papers that report effects in the same direction. Numbers come from each paper's own setup (abstracts checked), not from this kit.
 
-Literature numbers come from each paper's own setup (abstracts checked), not from this kit.
+| Fix | Papers |
+|---|---|
+| Fewer calls (`nopoll.sh`) | [LLMCompiler](https://arxiv.org/abs/2312.04511): batching calls, cost down up to 6.7x vs ReAct. [ReWOO](https://arxiv.org/abs/2305.18323): 5x token efficiency |
+| Smaller context (`compact_if_big.sh`) | [The Complexity Trap](https://arxiv.org/abs/2508.21433): cost about halved at equal solve rate. [AgentDiet](https://arxiv.org/abs/2509.23586): input tokens down 39.9–59.7%. [SWE-Pruner](https://arxiv.org/abs/2601.16746): tokens down 23–54% |
+| Safeguards in the compaction prompt | [CompAct-Bench](https://arxiv.org/abs/2611.25673): compaction loses information. [Source-Judged Compaction](https://arxiv.org/abs/2610.20927): summaries carry unsupported conclusions. Hence every fact is tagged `[verified]` or `[inferred]`. |
 
 ## Limits
 
