@@ -41,20 +41,20 @@
 ```bash
 git clone https://github.com/kmmugyum/claude-resume-diet.git
 cd claude-resume-diet
-KIT=$PWD
+DIET=$PWD
 
 # 1. 훅 경로를 이 폴더로 맞춥니다
-sed "s#/path/to/claude-resume-diet#$KIT#" settings.example.json > settings.json
+sed "s#/path/to/claude-resume-diet#$DIET#" settings.example.json > settings.json
 
 # 2. 훅을 켠 채로 세션을 시작하고 재개합니다
-SID=$(claude -p "작업 시작" --settings "$KIT/settings.json" --output-format json | jq -r .session_id)
-claude -p "진행 상황 확인" --resume "$SID" --settings "$KIT/settings.json"
+SID=$(claude -p "작업 시작" --settings "$DIET/settings.json" --output-format json | jq -r .session_id)
+claude -p "진행 상황 확인" --resume "$SID" --settings "$DIET/settings.json"
 
 # 3. 재개한 호출이 끝나면, 컨텍스트가 80K를 넘었을 때만 압축합니다
-"$KIT/compact_if_big.sh" "$SID"
+"$DIET/compact_if_big.sh" "$SID"
 
 # 4. 적용 시각(UTC) 전후의 사용량을 비교합니다
-python3 "$KIT/compare.py" 2026-12-10T15:45
+python3 "$DIET/compare.py" 2026-12-10T15:45
 ```
 
 모든 세션에 훅을 적용하려면 `settings.json`의 `hooks` 항목을 `~/.claude/settings.json`에 옮겨 넣습니다.

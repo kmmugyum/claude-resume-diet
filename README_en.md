@@ -41,20 +41,20 @@
 ```bash
 git clone https://github.com/kmmugyum/claude-resume-diet.git
 cd claude-resume-diet
-KIT=$PWD
+DIET=$PWD
 
 # 1. Point the hook at this folder
-sed "s#/path/to/claude-resume-diet#$KIT#" settings.example.json > settings.json
+sed "s#/path/to/claude-resume-diet#$DIET#" settings.example.json > settings.json
 
 # 2. Run your resumed session with the hook
-SID=$(claude -p "start the job" --settings "$KIT/settings.json" --output-format json | jq -r .session_id)
-claude -p "check progress" --resume "$SID" --settings "$KIT/settings.json"
+SID=$(claude -p "start the job" --settings "$DIET/settings.json" --output-format json | jq -r .session_id)
+claude -p "check progress" --resume "$SID" --settings "$DIET/settings.json"
 
 # 3. After each resumed call, compact if the context grew past 80K
-"$KIT/compact_if_big.sh" "$SID"
+"$DIET/compact_if_big.sh" "$SID"
 
 # 4. Later, compare usage before and after the time you switched (UTC)
-python3 "$KIT/compare.py" 2026-12-10T15:45
+python3 "$DIET/compare.py" 2026-12-10T15:45
 ```
 
 Want the hook in every session? Merge the `hooks` block of `settings.json` into `~/.claude/settings.json`.
@@ -89,7 +89,7 @@ Before the change, 4 resumed sessions were logged for about 4 hours.
 
 ## Evidence
 
-Papers that report effects in the same direction. Numbers come from each paper's own setup (abstracts checked), not from this kit.
+Papers that report effects in the same direction. Numbers come from each paper's own setup (abstracts checked), not from this repo.
 
 | Fix | Papers |
 |---|---|
